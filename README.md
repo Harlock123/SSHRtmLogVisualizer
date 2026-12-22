@@ -29,8 +29,22 @@ mark and the time column are all worked out on load (see [How a file is read](#h
 
 Builds for Windows, macOS and Linux (Intel/AMD and ARM) are on the
 [releases page](https://github.com/Harlock123/SSHRtmLogVisualizer/releases). Each is a single
-self-contained program: unzip or untar it and run `SSHRtmLogVisualizer` (`SSHRtmLogVisualizer.exe`
-on Windows). Nothing else needs installing.
+self-contained program with its own icon: unzip or untar it and run it. Nothing else needs installing.
+
+- **Windows** (`win-x64`, `win-arm64`, `win-x86`): run `SSHRtmLogVisualizer.exe`.
+- **macOS** (`osx-arm64` for Apple silicon, `osx-x64` for Intel): open `SSHRtmLogVisualizer.app`
+  (drag it to Applications if you like). It is signed ad hoc but not with an Apple developer ID,
+  so the first time macOS won't open it: choose **Done**, then go to **System Settings › Privacy &
+  Security**, scroll down to the note about SSHRtmLogVisualizer and click **Open Anyway**. If macOS
+  says instead that the app "is damaged and can't be opened", clear the download mark once in
+  Terminal, in the folder the app is in: `xattr -dr com.apple.quarantine SSHRtmLogVisualizer.app`.
+- **Linux** (`linux-x64`, `linux-arm64`, `linux-arm`): run `./SSHRtmLogVisualizer` (`chmod +x` it
+  if your extractor dropped the executable bit). To put it in the app launcher with its icon, run
+  `./SSHRtmLogVisualizer install-desktop` once: it writes
+  `~/.local/share/applications/sshrtmlogvisualizer.desktop` and the icon beside it, no root
+  needed, and `uninstall-desktop` takes them away. Run it again if you move the program.
+
+`SSHRtmLogVisualizer --version` prints the version and exits.
 
 ## Requirements
 
@@ -282,6 +296,10 @@ else, is still appending to.
 | `Services/ThemeManager.cs` | Theme catalogue and application |
 | `ViewModels/MainWindowViewModel.cs` | Picker state, visualize list, edit commands |
 | `MainWindow.axaml(.cs)` | Window layout, dialogs, chart hosting |
+| `Program.cs` | Entry point: `--version`, `install-desktop` / `uninstall-desktop`, then the window |
+| `Desktop/DesktopEntry.cs` | The Linux launcher entry behind `install-desktop` |
+| `Assets/` | The app icon: `AppIcon.svg` (and `AppIcon-small.svg` for 24 px and under) and `make-icons.sh`, which renders `AppIcon.ico`, `.png` and `.icns` |
+| `packaging/macos/Info.plist` | The macOS bundle's description; CI fills in the version |
 | `Properties/PublishProfiles/` | Single-file publish profiles per runtime |
 | `tests/SSHRtmLogVisualizer.Tests` | xUnit tests: the reader on many CSV shapes, the view model, and the window (headless) |
 | `docs/samples/` | Made-up files to try: an SSHRTM dump, a combined log of three servers (and the Python script that makes it), and a daily weather CSV |

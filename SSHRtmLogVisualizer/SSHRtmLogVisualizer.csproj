@@ -4,7 +4,18 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The release version. The program prints it when asked for its version, and the macOS bundle's Info.plist gets it. A v* tag should match it. -->
+    <Version>1.0.0</Version>
+    <!-- The .exe's icon on Windows (Explorer, shortcuts, the taskbar). Assets/make-icons.sh makes it from AppIcon.svg. -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The window's icon comes from the .ico; the sources, the script, the macOS .icns and the PNG stay out of the program's resources. -->
+    <AvaloniaResource Include="Assets\AppIcon.ico" />
+    <!-- What install-desktop writes beside the Linux desktop entry. -->
+    <EmbeddedResource Include="Assets\AppIcon.png" LogicalName="AppIcon.png" />
+  </ItemGroup>
 
   <!--
     Single-file publish settings. These are only read by `dotnet publish`, so they cost

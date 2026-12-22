@@ -18,6 +18,7 @@ dotnet run --project SSHRtmLogVisualizer -- path/to/dump.csv      # the path is 
 dotnet publish SSHRtmLogVisualizer -c Release -p:PublishProfile=linux-x64   # or win-x64; output in publish/<rid>/
 dotnet test SSHRtmLogVisualizer.sln                                  # reader, view model and headless window tests
 CSVVIZ_SHOTS=/tmp/shots dotnet test SSHRtmLogVisualizer.sln          # also saves a picture of the window
+SSHRtmLogVisualizer/Assets/make-icons.sh                             # re-render the icons after changing an AppIcon SVG
 ```
 
 `publish/` is ignored by git.
@@ -51,6 +52,12 @@ The app is under `SSHRtmLogVisualizer/`; tests are under `tests/`.
 - `Services/ChartExporter.cs`: save to PNG, JPEG or BMP, and copy to the clipboard.
 - `Services/ThemeManager.cs`: the nine themes and how they are applied to the window and the chart.
 - `MainWindow.axaml(.cs)`: layout, file dialogs and chart hosting. `TryLoadFile` is the single entry for loading.
+- `Program.cs`: `--version` / `-v` and `install-desktop` / `uninstall-desktop` are handled here, before Avalonia
+  starts; `Version` comes from the csproj's `<Version>`.
+- `Desktop/DesktopEntry.cs`: the Linux launcher entry and icon `install-desktop` writes.
+- `Assets/`: the icon (see the rule below).
+- `packaging/macos/Info.plist`: the macOS bundle's description; `packaging/release-install.md`: the start of every
+  tagged release's notes.
 - `Properties/PublishProfiles/`: `win-x64` and `linux-x64` self-contained single-file profiles.
 - `docs/`: the README's screenshots, a Word user guide, and `samples/`: made-up files only (`weather.csv`, daily data;
   `web01-20260827-150110.csv`, an SSHRTM dump for a pretend host; `combined-20261106-141500.csv`, a combined log of
@@ -81,6 +88,18 @@ The app is under `SSHRtmLogVisualizer/`; tests are under `tests/`.
   charted.
 - **No trimming.** The publish profiles set `PublishTrimmed` to false because Avalonia resolves XAML by
   reflection. The csproj also removes `.pdb` files from the publish output so it stays one file.
+- **The icon** is drawn in `SSHRtmLogVisualizer/Assets/AppIcon.svg` (and `AppIcon-small.svg`, on a pixel grid
+  for 16 to 24 px). `Assets/make-icons.sh` renders them into `AppIcon.ico` (the .exe's `ApplicationIcon`, and every
+  window's `Icon`), `AppIcon.png` (embedded, for `install-desktop`) and `AppIcon.icns`; commit what it writes. A new
+  window needs `Icon="/Assets/AppIcon.ico"`. On macOS, CI (a `macos-15` runner; the rest on Linux) puts the program
+  in `SSHRtmLogVisualizer.app` with `AppIcon.icns` and `packaging/macos/Info.plist`, then `codesign --force --sign -`
+  seals the whole bundle ad hoc and `codesign --verify --deep --strict` checks it; the arm64 build must start there
+  (`--version`). There's no developer ID or notarization, so users click **Open Anyway** in System Settings ›
+  Privacy & Security, with `xattr -dr com.apple.quarantine SSHRtmLogVisualizer.app` as the fallback (README,
+  release notes). On Linux, `install-desktop` writes `~/.local/share/applications/sshrtmlogvisualizer.desktop`; its
+  `StartupWMClass` is the window's X11 class, the assembly name `SSHRtmLogVisualizer`.
+- **One self-extracting file.** CI publishes with both `IncludeNativeLibrariesForSelfExtract` and
+  `IncludeAllContentForSelfExtract` (keep the second even though the SDK warns about it).
 - **The list and the chart agree.** When the visualize list empties, the chart is cleared too.
 
 ## Making a change
@@ -95,7 +114,9 @@ The app is under `SSHRtmLogVisualizer/`; tests are under `tests/`.
 
 ## CI and releases
 
-`.github/workflows/build.yml` runs on every push: it builds, runs the tests, and publishes single-file,
-self-contained builds for eight platforms (Windows, macOS and Linux, Intel/AMD and ARM). Pushes to `main` refresh
+`.github/workflows/build.yml` runs on every push: it builds (warnings as errors), runs the tests, and publishes
+single-file, self-contained builds for eight platforms (Windows, macOS and Linux, Intel/AMD and ARM). macOS is
+built on a `macos-15` runner as a sealed `SSHRtmLogVisualizer.app`; the linux-x64 and osx-arm64 builds are started
+with `--version`. Bump `<Version>` in the csproj before tagging `v<Version>`. Pushes to `main` refresh
 the rolling `latest` pre-release; a `v*` tag makes a proper release. The publish profiles still work for a build
 by hand.

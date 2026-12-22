@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- SSHRtmLogVisualizer's icon: a server's metrics charted as lines, with the terminal prompt they were logged
+       from, on the dark panel the AVA apps share. The source of AppIcon.ico, AppIcon.png and AppIcon.icns: run
+       make-icons.sh after changing it. AppIcon-small.svg is the same picture with fewer lines, for 24 px and under. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#16161e"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7aa2f7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7aa2f7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f3549"/>
+      <stop offset="1" stop-color="#1a1b26"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#panel)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#7aa2f7" stroke-opacity="0.55" stroke-width="5"/>
+
+  <!-- the chart: grid, axes and two measures over time -->
+  <g stroke="#414868" stroke-width="3">
+    <path d="M52 92 H212 M52 132 H212 M52 172 H212"/>
+  </g>
+  <path d="M46 52 V206 H216" fill="none" stroke="#a9b1d6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 168 L82 140 L106 156 L134 104 L160 124 L186 76 L210 96 V202 H54 Z" fill="url(#area)"/>
+  <path d="M54 168 L82 140 L106 156 L134 104 L160 124 L186 76 L210 96" fill="none" stroke="#7aa2f7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 188 L82 178 L108 184 L136 162 L162 172 L188 146 L210 154" fill="none" stroke="#9ece6a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="186" cy="76" r="9" fill="#c0caf5"/>
+
+  <!-- the SSH prompt the log came from -->
+  <rect x="60" y="30" width="88" height="60" rx="16" fill="url(#badge)" stroke="#bb9af7" stroke-width="7"/>
+  <path d="M78 46 L96 60 L78 74" fill="none" stroke="#bb9af7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M108 74 H130" stroke="#bb9af7" stroke-width="12" stroke-linecap="round"/>
+</svg>
